@@ -116,6 +116,9 @@ y_test = y[40:]
 print("X_train shape:", X_train.shape)
 print("X_test shape:", X_test.shape)
 
+print("\nInput Shape:", input_shape)
+print("Output Shape:", output_shape)
+
 
 # Set random seed
 tf.keras.utils.set_random_seed(42)
