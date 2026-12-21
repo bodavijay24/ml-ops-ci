@@ -48,9 +48,3 @@ jobs:
           echo "## Training Loss" >> report.md
           echo "![](./training_loss.png)" >> report.md
 
-      - name: Publish CML report
-        if: success() && github.event_name == 'push'
-        env:
-          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cml comment create report.md
