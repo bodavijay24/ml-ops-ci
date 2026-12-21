@@ -48,42 +48,53 @@ print(tf.__version__)
 
 
 # Create features
-X = np.arange(-100, 100, 4)
+# Create features
+X = np.arange(-100, 100, 4, dtype=np.float32).reshape(-1, 1)
 
 # Create labels
-y = np.arange(-90, 110, 4)
+y = np.arange(-90, 110, 4, dtype=np.float32)
 
 
-# Split data into train and test sets
-X_train = X[:40] # first 40 examples (80% of data)
+# Split data
+X_train = X[:40]
 y_train = y[:40]
 
-X_test = X[40:] # last 10 examples (20% of data)
+X_test = X[40:]
 y_test = y[40:]
 
+# Ensure correct dimensions and data types
+X_train = np.asarray(X_train, dtype=np.float32).reshape(-1, 1)
+X_test = np.asarray(X_test, dtype=np.float32).reshape(-1, 1)
 
-# Take a single example of X
-input_shape = X[0].shape 
+y_train = np.asarray(y_train, dtype=np.float32).reshape(-1, 1)
+y_test = np.asarray(y_test, dtype=np.float32).reshape(-1, 1)
 
-# Take a single example of y
-output_shape = y[0].shape
+# Verify shapes
+print("X_train shape:", X_train.shape)
+print("y_train shape:", y_train.shape)
+print("X_train dtype:", X_train.dtype)
 
-
-# Set random seed
-tf.random.set_seed(42)
-
-# Create a model using the Sequential API
+# Create model
 model = tf.keras.Sequential([
-    tf.keras.layers.Dense(1), 
+    tf.keras.layers.Input(shape=(1,)),
+    tf.keras.layers.Dense(1),
     tf.keras.layers.Dense(1)
-    ])
+])
 
-# Compile the model
-model.compile(loss = tf.keras.losses.mae,
-              optimizer = tf.keras.optimizers.SGD(),
-              metrics = ['mae'])
+# Compile
+model.compile(
+    loss="mae",
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.01),
+    metrics=["mae"]
+)
+print("Running file:", __file__)
+print("X_train shape:", X_train.shape)
+print("X_train dtype:", X_train.dtype)
 
-# Fit the model
+assert X_train.ndim == 2, "X_train must be 2D"
+assert X_train.shape[1] == 1, "Expected one input feature"
+assert X_train.dtype == np.float32, "Expected float32 input"
+# Train
 model.fit(X_train, y_train, epochs=100)
 
 
