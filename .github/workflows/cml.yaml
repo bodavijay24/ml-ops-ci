@@ -1,0 +1,50 @@
+name: mlops-example-tensorflow-regression
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Setup CML
+        uses: iterative/setup-cml@v2
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Train model
+        run: |
+          python model.py
+
+      - name: Generate CML report
+        if: success()
+        run: |
+          echo "## Model Metrics" > report.md
+          cat metrics.txt >> report.md
+
+          echo "" >> report.md
+          echo "## Model Predictions" >> report.md
+          echo "![](./model_results.png)" >> report.md
+
+          echo "" >> report.md
+          echo "## Training Loss" >> report.md
+          echo "![](./training_loss.png)" >> report.md
+
